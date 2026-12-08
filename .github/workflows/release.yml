@@ -1,0 +1,70 @@
+name: Release
+
+# Baut das Release-ZIP, wenn ein Tag v<version> gepusht wird, und
+# veröffentlicht es als GitHub-Release ("Latest"). Der AvNav-Plugin-Katalog
+# übernimmt neue Versionen daraus automatisch (update: github,
+# release_pattern: v#semver#).
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Version aus dem Tag bestimmen
+        id: version
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Tag $TAG ist keine Release-Version (erwartet v<major>.<minor>.<patch>)" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Tests
+        working-directory: tools
+        run: python -m unittest discover -p "test_*.py" -v
+
+      - name: Release-ZIP bauen und prüfen
+        run: |
+          python scripts/build_release.py \
+            --version "${{ steps.version.outputs.version }}" \
+            --output "dist/avnav-logbuch-plugin-${{ steps.version.outputs.version }}.zip" \
+            --checksum "dist/avnav-logbuch-plugin-${{ steps.version.outputs.version }}.zip.sha256"
+
+      - name: GitHub-Release erstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          NOTES="dist/notes.md"
+          {
+            echo "Release v${VERSION} des AvNav-Logbuch-Plugins."
+            echo
+            echo "Installation: ZIP über die Pluginverwaltung von AvNav hochladen oder über den AvNav-Plugin-Katalog installieren."
+            echo
+            echo "SHA256:"
+            echo '```'
+            cat "dist/avnav-logbuch-plugin-${VERSION}.zip.sha256"
+            echo '```'
+          } > "$NOTES"
+          gh release create "v${VERSION}" \
+            "dist/avnav-logbuch-plugin-${VERSION}.zip" \
+            "dist/avnav-logbuch-plugin-${VERSION}.zip.sha256" \
+            --title "v${VERSION}" \
+            --notes-file "$NOTES" \
+            --latest \
+            --verify-tag

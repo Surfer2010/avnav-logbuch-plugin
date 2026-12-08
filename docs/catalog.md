@@ -16,21 +16,32 @@ Dieses Plugin soll im [AvNav-Plugin-Katalog](https://wellenvogel.github.io/avnav
 | documentation | `https://github.com/Surfer2010/avnav-logbuch-plugin/blob/v$version/README.md` |
 | src_url | `https://github.com/Surfer2010/avnav-logbuch-plugin` |
 | author | `Surfer2010` |
+| minversion | `20250822` (älteste getestete AvNav-Version) |
 | license | `GPL-3.0` |
 | update | `github` |
 | filename | `avnav-logbuch-plugin-$version.zip` |
 | release_pattern | `v#semver#` |
 
-`minversion` ist noch offen: Eintragen, sobald die älteste getestete AvNav-Version feststeht.
+## Release erstellen
 
-## Regeln für Releases
+Neue Versionen übernimmt der Katalog automatisch aus den GitHub-Releases (`update: github`). Ein Release entsteht so:
 
-Damit der Katalog neue Versionen automatisch übernimmt (`update: github`):
+1. Version setzen (alle Stellen in einem Schritt):
+   ```bash
+   python3 scripts/set_version.py 2.2.0
+   ```
+   Das passt `logbuch/plugin.json`, `LOGBUCH_VERSION` in `plugin.mjs`, den Cache-Buster in `plugin.js` und die `?v=`-Parameter in `index.html` an.
+2. Wie gewohnt testen: Tests im Repository, dann Testinstallation und AvNav-Neustart.
+3. Committen und Tag pushen:
+   ```bash
+   git commit -am "Release v2.2.0"
+   git tag v2.2.0
+   git push origin main v2.2.0
+   ```
+4. Die GitHub Action `.github/workflows/release.yml` führt danach die Tests aus, baut `avnav-logbuch-plugin-2.2.0.zip` mit `scripts/build_release.py`, hängt ZIP und SHA256 an ein neues Release `v2.2.0` und markiert es als „Latest“.
+5. Release-Notizen bei Bedarf auf GitHub ergänzen und die gelösten Issues mit dem Release-Link schließen.
+6. Liveinstallation ausschließlich aus genau diesem Release-ZIP.
 
-1. Version an allen drei Stellen gleich setzen: `logbuch/plugin.json`, `LOGBUCH_VERSION` in `logbuch/plugin.mjs`, Cache-Buster in `logbuch/plugin.js`.
-2. ZIP mit `scripts/build_release.py` bauen. Es enthält genau den Ordner `logbuch/` und prüft Versionen sowie die Beschreibungslänge (höchstens 80 Zeichen).
-3. Git-Tag **und** Release-Name `v<version>` (z. B. `v2.1.0`).
-4. ZIP als Release-Asset `avnav-logbuch-plugin-<version>.zip` anhängen.
-5. Release als „Latest“ markieren (keine Vorabversion).
+Das Release nicht zusätzlich von Hand anlegen, sonst schlägt die Action fehl, weil es das Release schon gibt.
 
 Der Katalog prüft täglich, lädt das ZIP und vergleicht `logbuch/plugin.json` mit der Version des Releases.
