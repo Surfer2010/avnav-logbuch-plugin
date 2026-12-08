@@ -109,6 +109,14 @@ def validate_source(
 
     actual_version = str(plugin_json.get("version") or "")
 
+    description = str(plugin_json.get("description") or "")
+
+    if not description or len(description) > 80:
+        raise RuntimeError(
+            "plugin.json-Beschreibung fehlt oder ist länger als "
+            f"80 Zeichen ({len(description)})"
+        )
+
     if actual_version != expected_version:
         raise RuntimeError(
             f"plugin.json-Version {actual_version!r}, "

@@ -18,7 +18,9 @@ Elektronisches Bord- und Törnlogbuch für [AVNav](https://www.wellenvogel.net/s
 
 Das Plugin erfasst Ereignisse und Zustandsänderungen direkt aus der AVNav-Kartenansicht, ergänzt sie um verfügbare Navigationsdaten und bereitet daraus Tagesansichten, Törnauswertungen und Kartenexporte auf.
 
-Die Daten bleiben vollständig lokal auf dem AVNav-System.
+Die Daten bleiben vollständig lokal auf dem AVNav-System (siehe [Datenschutz](#datenschutz)).
+
+> **English summary:** Digital ship's logbook plugin for AvNav. It records events (engine, sails, anchor, trip start/end, notes) with time and GPS position directly from the AvNav chart view, and exports daily reports and trips as HTML, KMZ, CSV and JSON. All data stays local. Runs on Linux and Raspberry Pi installations of AvNav (not on Android, because the plugin needs Python). The user interface is in German.
 
 ---
 
@@ -152,7 +154,20 @@ Wesentliche Eigenschaften:
 
 ---
 
+## Voraussetzungen
+
+- AvNav auf Linux oder Raspberry Pi (Debian-Paket oder Raspberry-Pi-Image)
+- **nicht** unter AvNav für Android, weil der Python-Teil des Plugins dort nicht ausgeführt wird
+- Python 3 aus der AvNav-Installation; die Exportwerkzeuge verwenden nur die Python-Standardbibliothek, zusätzliche Pakete sind nicht nötig
+- funktioniert mit älteren AvNav-Versionen (lädt `plugin.js`) und neueren Versionen (lädt `plugin.mjs`)
+
+---
+
 ## Installation und Updates
+
+### Installation über den AvNav-Plugin-Katalog
+
+Sobald das Plugin im [AvNav-Plugin-Katalog](https://wellenvogel.github.io/avnav-plugin-catalog/) gelistet ist, kann es dort ausgewählt und das Release-ZIP direkt über die Pluginverwaltung von AvNav installiert werden. AvNav zeigt das Plugin danach als `user-logbuch` an.
 
 ### Installation über ein Release-ZIP
 
@@ -226,6 +241,14 @@ Typischer Speicherort:
 ```
 
 Ab Version 2.0 wird ausschließlich die neue Benennung verwendet.
+
+---
+
+## Datenschutz
+
+- Alle Logbuchdaten werden lokal als JSONL im AvNav-Datenverzeichnis gespeichert. Das Plugin überträgt keine Logbuchdaten an externe Dienste.
+- **Kartenkacheln im HTML-Tagesbericht:** Für die statische Karte lädt der Export Kartenkacheln von den in AvNav konfigurierten Online-Karten (standardmäßig OpenStreetMap und OpenSeaMap) und speichert sie lokal zwischen. Dabei erfahren diese Dienste, welcher Kartenausschnitt abgerufen wird. Es werden keine Logbuchdaten übertragen. Ohne Internetverbindung oder mit `--offline-map` wird die Karte ohne Kacheln erzeugt.
+- **InfluxDB (optional):** Das Plugin kann Einträge zusätzlich in eine InfluxDB v2 schreiben. Diese Funktion ist standardmäßig ausgeschaltet (`influxEnabled=false`) und schreibt nur an einen Server, den der Nutzer selbst konfiguriert.
 
 ---
 
