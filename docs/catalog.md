@@ -16,12 +16,11 @@ Dieses Plugin soll im [AvNav-Plugin-Katalog](https://wellenvogel.github.io/avnav
 | documentation | `https://github.com/Surfer2010/avnav-logbuch-plugin/blob/v$version/README.md` |
 | src_url | `https://github.com/Surfer2010/avnav-logbuch-plugin` |
 | author | `Surfer2010` |
+| minversion | `20250822` (älteste getestete AvNav-Version) |
 | license | `GPL-3.0` |
 | update | `github` |
 | filename | `avnav-logbuch-plugin-$version.zip` |
 | release_pattern | `v#semver#` |
-
-`minversion` ist noch offen: Eintragen, sobald die älteste getestete AvNav-Version feststeht.
 
 ## Release erstellen
 
